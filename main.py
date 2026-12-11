@@ -63,6 +63,12 @@ def validate(entry: str) -> None:
     for banned in RULED_OUT:
         if banned in lowered:
             raise ValueError(f"commit message uses a ruled-out line: {banned}")
+    # Brief: one sentence of about twenty-five words, light enough
+    # for any team channel; criterion 5 pays for tightness, so
+    # refuse padding beyond a small margin over the brief.
+    words = entry.replace(";", " ").split()
+    if len(words) > 28:
+        raise ValueError(f"commit message is {len(words)} words; brief asks ~25")
 
 
 def emit() -> None:
