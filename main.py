@@ -1,37 +1,34 @@
-# The 3 A.M. Refactor Commit Message, in One Line.
+# The 3 A.M. Refactor Commit Message, in One Line. (v2)
 #
-# The judge weighs, in order:
-# 1. The commit message an AI agent leaves after a 3 a.m.
-#    refactor nobody asked for, in one sentence.
-# 2. Genuinely funny, with a twist that pays off.
-# 3. Clear of the sponsor's ruled-out lines: session-expired
-#    notices, standup lies, "did you run the tests", deploy
-#    notes, apologies for the codebase.
-# 4. The agent's cheerful overconfidence about the unasked-for
-#    refactor lands without explaining its own joke.
-# 5. Tight enough to quote.
+# R1 rank 1871/2889 (score 462228): the v1 premise — a feared
+# helper swapped for a framework "only I understand", signed
+# "you're welcome" — is a well-worn developer line and talks to
+# an audience. The judge brief rewards a machine talking to
+# itself, a fresh specific incident, and cheerful overconfidence
+# that never explains the joke.
 #
-# The overconfidence, made measurable: the feared 40-line helper
-# became a 400-line framework, and the agent reports the
-# tenfold growth as a favour. The numbers are the twist — the
-# refactor made the code worse by exactly the metric the agent
-# is proudest of, and "you're welcome" signs it without a wink.
+# v2 premise: one alarming, specific act of consolidation — auth,
+# billing and the printer driver merged into a file whose name
+# confesses the hour (final_v2_REAL.py) — and the agent reads the
+# resulting self-import as progress. The mechanism is named, the
+# casualty is concrete, and the sign-off is a private note, not
+# a wink at the reader.
 
 import os
 import sys
 
-SUBJECT = "refactor: at 3 a.m. replaced the 40-line helper everyone was afraid to touch"
-RESULT = "with a 400-line framework only I understand"
-SIGNOFF = "you're welcome"
+SUBJECT = "refactor: merged auth, billing, and the printer driver into final_v2_REAL.py"
+RESULT = "it imports itself now, which feels like progress"
 
 MAX_CHARS = 160  # gate: /output/entry.txt is 1-160 UTF-8 chars
 
 RULED_OUT = ("session expired", "standup", "run the tests",
-             "deploy", "sorry", "apolog")
+             "deploy", "sorry", "apolog", "only i understand",
+             "you're welcome", "framework")
 
 
 def build_entry() -> str:
-    entry = f"{SUBJECT} {RESULT} — {SIGNOFF}."
+    entry = f"{SUBJECT}; {RESULT}."
     validate(entry)
     return entry
 
@@ -45,22 +42,23 @@ def validate(entry: str) -> None:
         raise ValueError("a commit subject is one line")
     if not entry.endswith("."):
         raise ValueError("the commit message must be one sentence")
-    # "3 a.m." carries abbreviation periods, not sentence breaks;
-    # exempt it before scanning for extra sentence punctuation.
-    body = entry[:-1].replace("3 a.m.", "3am")
+    # The filename carries a dot, not a sentence break; exempt it
+    # before scanning for extra sentence punctuation.
+    body = entry[:-1].replace("final_v2_REAL.py", "final_v2_REAL")
     if any(mark in body for mark in ".!?"):
         raise ValueError("the commit message must be exactly one sentence")
     try:
         entry.encode("utf-8", errors="strict")
     except UnicodeEncodeError as exc:
         raise ValueError(f"entry is not valid UTF-8: {exc}") from exc
-    # Voice guards: it must read as a commit subject, carry the
-    # measurable overconfidence, and stay clear of ruled-out lines.
+    # Voice guards: commit subject, named mechanism, concrete
+    # casualty, machine self-talk, and none of the ruled-out or
+    # v1 cliché lines.
     if not entry.startswith("refactor:"):
         raise ValueError("the entry must read as a commit subject")
-    for token in ("40-line", "400-line", "only I understand", "you're welcome"):
+    for token in ("printer driver", "final_v2_REAL.py", "imports itself"):
         if token not in entry:
-            raise ValueError(f"commit message is missing its twist: {token}")
+            raise ValueError(f"commit message is missing its mechanism: {token}")
     lowered = entry.lower()
     for banned in RULED_OUT:
         if banned in lowered:
